@@ -48,13 +48,13 @@ def ev(b,s):
  for i,p in enumerate(b):
   if p=='.':continue
   n+=1;r=i//4;f=(i%4)*2+r%2
-  if p=='b':m+=100+3*r
-  elif p=='w':m-=100+3*(7-r)
-  elif p=='B':m+=165+max(0,4-abs(r-3)-abs(f-3))
-  else:m-=165+max(0,4-abs(r-3)-abs(f-3))
+  if p=='b':m+=100+3*r+6*(r<1)
+  elif p=='w':m-=100+3*(7-r)+6*(r>6)
+  elif p=='B':m+=200+max(0,4-abs(r-3)-abs(f-3))
+  else:m-=200+max(0,4-abs(r-3)-abs(f-3))
  if n<=8:m+=m*(8-n)//8
  return m if s=='b' else -m
-T={};N=[0];L=9000
+T={};N=[0];L=15000
 class C(Exception):pass
 def qs(b,s,a,be):
  N[0]+=1
@@ -73,7 +73,7 @@ def sr(b,s,d,a,be,pl):
  if N[0]>L:raise C
  ms=gen(b,s)
  if not ms:return -9999+pl
- if d<=0:return qs(b,s,a,be) if ms[0][1] else ev(b,s)
+ if d<=0:return qs(b,s,a,be) if ms[0][1] else ev(b,s)+3*len(ms)
  o='w' if s=='b' else 'b';k=(tuple(b),s,d);e=T.get(k)
  if e and(e[1]==0 or(e[1]==1 and e[0]>=be)or(e[1]==2 and e[0]<=a)):return e[0]
  ms.sort(key=lambda m:(-len(m[1]),-(m[0][-1]>27) if s=='b' else -(m[0][-1]<4),-(m[0][-1]//4) if s=='b' else m[0][-1]//4))
@@ -91,7 +91,7 @@ def best(b,s,legal):
  if len(ms)==1:return ''.join(nm(x) for x in ms[0][0])
  ms.sort(key=lambda m:(-len(m[1]),-(m[0][-1]>27) if s=='b' else -(m[0][-1]<4),-(m[0][-1]//4) if s=='b' else m[0][-1]//4))
  N[0]=0;ch=ms[0];o='w' if s=='b' else 'b'
- for d in(2,4,6,8):
+ for d in(2,4,6,8,10):
   try:
    bv=-99999;bm=None;a=-99999
    for m in ms:
